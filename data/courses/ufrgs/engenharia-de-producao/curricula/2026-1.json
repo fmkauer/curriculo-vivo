@@ -1,0 +1,1020 @@
+{
+  "schemaVersion": 1,
+  "version": "2026-1",
+  "source": {
+    "description": "Currículo Eng. Prod.xlsx, com códigos reconciliados pelo histórico do curso",
+    "retrievedAt": "2026-07-10"
+  },
+  "aliases": {
+    "ENG09008": [
+      "MAT01355"
+    ],
+    "ENG09059": [
+      "ENG09X14"
+    ],
+    "ENG09060": [
+      "ENG09X15"
+    ],
+    "ENG09061": [
+      "ENG09043"
+    ],
+    "ENG07024": [
+      "ENG07015"
+    ],
+    "DIR04423": [
+      "DIR04016"
+    ]
+  },
+  "subjects": [
+    {
+      "code": "ENG09002",
+      "name": "PESQUISA OPERACIONAL PARA A ENGENHARIA I",
+      "hours": 60,
+      "credits": 4,
+      "stage": 1,
+      "nature": "Obrigatória",
+      "prerequisites": [],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "MAT01353",
+      "name": "CÁLCULO E GEOMETRIA ANALÍTICA I - A",
+      "hours": 90,
+      "credits": 6,
+      "stage": 1,
+      "nature": "Obrigatória",
+      "prerequisites": [],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09051",
+      "name": "PROGRAMAÇÃO COMPUTACIONAL APLICADA À ENGENHARIA DE PRODUÇÃO",
+      "hours": 60,
+      "credits": 4,
+      "stage": 1,
+      "nature": "Obrigatória",
+      "prerequisites": [],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09001",
+      "name": "INTRODUÇÃO À ENGENHARIA DE PRODUÇÃO",
+      "hours": 30,
+      "credits": 2,
+      "stage": 1,
+      "nature": "Obrigatória",
+      "prerequisites": [],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ARQ03317",
+      "name": "GEOMETRIA DESCRITIVA II-A",
+      "hours": 30,
+      "credits": 2,
+      "stage": 1,
+      "nature": "Obrigatória",
+      "prerequisites": [],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "FIS01181",
+      "name": "FÍSICA I-C",
+      "hours": 90,
+      "credits": 6,
+      "stage": 1,
+      "nature": "Obrigatória",
+      "prerequisites": [],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "FIS01183",
+      "name": "FÍSICA III-C",
+      "hours": 90,
+      "credits": 6,
+      "stage": 2,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "FIS01181",
+        "MAT01353"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ARQ03318",
+      "name": "DESENHO TÉCNICO I-A",
+      "hours": 60,
+      "credits": 4,
+      "stage": 2,
+      "nature": "Obrigatória",
+      "prerequisites": [],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09059",
+      "name": "SISTEMAS DE PRODUÇÃO",
+      "hours": 60,
+      "credits": 4,
+      "stage": 2,
+      "nature": "Obrigatória",
+      "prerequisites": [],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "MAT01354",
+      "name": "CÁLCULO E GEOMETRIA ANALÍTICA II - A",
+      "hours": 90,
+      "credits": 6,
+      "stage": 2,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "MAT01353"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09004",
+      "name": "ESTATÍSTICA PARA A ENGENHARIA",
+      "hours": 60,
+      "credits": 4,
+      "stage": 2,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "MAT01353"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "QUI01009",
+      "name": "QUIMICA FUNDAMENTAL A",
+      "hours": 60,
+      "credits": 4,
+      "stage": 3,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG09001"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09006",
+      "name": "GERÊNCIA DA QUALIDADE",
+      "hours": 60,
+      "credits": 4,
+      "stage": 3,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG09004"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09045",
+      "name": "GESTÃO DE PROJETOS",
+      "hours": 30,
+      "credits": 2,
+      "stage": 3,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG09059"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ARQ03323",
+      "name": "DESENHO TÉCNICO II C",
+      "hours": 90,
+      "credits": 6,
+      "stage": 3,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ARQ03317",
+        "ARQ03318"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG01156",
+      "name": "MECÂNICA",
+      "hours": 60,
+      "credits": 4,
+      "stage": 3,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "FIS01181",
+        "MAT01354"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09011",
+      "name": "PESQUISA OPERACIONAL PARA A ENGENHARIA II",
+      "hours": 30,
+      "credits": 2,
+      "stage": 3,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG09002",
+        "ENG09004"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "MAT01355",
+      "name": "ÁLGEBRA LINEAR I - A",
+      "hours": 60,
+      "credits": 4,
+      "stage": 3,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "MAT01353"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09008",
+      "name": "ENGENHARIA DA QUALIDADE A",
+      "hours": 60,
+      "credits": 4,
+      "stage": 4,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG09006"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG02015",
+      "name": "CIÊNCIA DOS MATERIAIS F",
+      "hours": 60,
+      "credits": 4,
+      "stage": 4,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "QUI01009"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "QUI99009",
+      "name": "INTRODUÇÃO AO EMPREENDEDORISMO E INOVAÇÃO",
+      "hours": 60,
+      "credits": 4,
+      "stage": 4,
+      "nature": "Alternativa",
+      "prerequisites": [],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09052",
+      "name": "EMPREENDEDORISMO E INOVAÇÃO PARA ENGENHARIA DE PRODUÇÃO",
+      "hours": 60,
+      "credits": 4,
+      "stage": 4,
+      "nature": "Alternativa",
+      "prerequisites": [
+        "ENG09006"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09060",
+      "name": "SISTEMAS DE PRODUÇÃO ENXUTA",
+      "hours": 60,
+      "credits": 4,
+      "stage": 4,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG09059"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "FIS01182",
+      "name": "FÍSICA GERAL - ELETROMAGNETISMO",
+      "hours": 90,
+      "credits": 6,
+      "stage": 4,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "FIS01181",
+        "MAT01354"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "MAT01167",
+      "name": "EQUAÇÕES DIFERENCIAIS II",
+      "hours": 90,
+      "credits": 6,
+      "stage": 4,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "MAT01354",
+        "MAT01355"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09061",
+      "name": "PLANEJAMENTO E CONTROLE DA PRODUÇÃO",
+      "hours": 60,
+      "credits": 4,
+      "stage": 5,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG09059",
+        "ENG09002"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG01140",
+      "name": "RESISTÊNCIA DOS MATERIAIS A",
+      "hours": 60,
+      "credits": 4,
+      "stage": 5,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG01156"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09049",
+      "name": "GESTÃO DE PESSOAS",
+      "hours": 60,
+      "credits": 4,
+      "stage": 5,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG09006"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09009",
+      "name": "ENGENHARIA DO PRODUTO I",
+      "hours": 60,
+      "credits": 4,
+      "stage": 5,
+      "nature": "Obrigatória",
+      "prerequisites": [],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09043",
+      "name": "GERENCIAMENTO DE PROCESSOS E INDICADORES DE DESEMPENHO",
+      "hours": 30,
+      "credits": 2,
+      "stage": 5,
+      "nature": "Obrigatória",
+      "prerequisites": [],
+      "minMandatoryCredits": 75
+    },
+    {
+      "code": "ENG04058",
+      "name": "ELETRICIDADE D",
+      "hours": 60,
+      "credits": 4,
+      "stage": 5,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "FIS01182",
+        "MAT01354"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "MAT01169",
+      "name": "CÁLCULO NUMÉRICO",
+      "hours": 90,
+      "credits": 6,
+      "stage": 5,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "MAT01167"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG03021",
+      "name": "PROCESSOS DISCRETOS DE PRODUÇÃO",
+      "hours": 60,
+      "credits": 4,
+      "stage": 6,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG01140"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG07024",
+      "name": "PROCESSOS DA INDÚSTRIA QUÍMICA",
+      "hours": 60,
+      "credits": 2,
+      "stage": 6,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "QUI01009"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09007",
+      "name": "METROLOGIA E ENSAIOS",
+      "hours": 30,
+      "credits": 2,
+      "stage": 6,
+      "nature": "Eletiva",
+      "prerequisites": [
+        "ENG09008"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09016",
+      "name": "ORGANIZAÇÃO INDUSTRIAL A",
+      "hours": 60,
+      "credits": 4,
+      "stage": 6,
+      "nature": "Obrigatória",
+      "prerequisites": [],
+      "minMandatoryCredits": 110
+    },
+    {
+      "code": "IPH01027",
+      "name": "HIDRÁULICA E HIDROLOGIA APLICADAS AOS RECURSOS HÍDRICOS",
+      "hours": 30,
+      "credits": 2,
+      "stage": 6,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG01156"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "HUM04002",
+      "name": "INTRODUÇÃO À SOCIOLOGIA",
+      "hours": 60,
+      "credits": 4,
+      "stage": 6,
+      "nature": "Obrigatória",
+      "prerequisites": [],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09X13",
+      "name": "GERENCIAMENTO ÁGIL DE PROJETOS",
+      "hours": 30,
+      "credits": 2,
+      "stage": 6,
+      "nature": "Eletiva",
+      "prerequisites": [
+        "ENG09009"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09005",
+      "name": "ERGONOMIA I",
+      "hours": 60,
+      "credits": 4,
+      "stage": 6,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG09049"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09056",
+      "name": "ANÁLISE GERENCIAL DE CUSTOS I",
+      "hours": 60,
+      "credits": 4,
+      "stage": 6,
+      "nature": "Obrigatória",
+      "prerequisites": [],
+      "minMandatoryCredits": 110
+    },
+    {
+      "code": "ENG09035",
+      "name": "PLANEJAMENTO DE TRANSPORTES",
+      "hours": 60,
+      "credits": 4,
+      "stage": 6,
+      "nature": "Eletiva",
+      "prerequisites": [],
+      "minMandatoryCredits": 110
+    },
+    {
+      "code": "ENG09038",
+      "name": "TRANSPORTE PÚBLICO URBANO",
+      "hours": 60,
+      "credits": 4,
+      "stage": 6,
+      "nature": "Eletiva",
+      "prerequisites": [],
+      "minMandatoryCredits": 110
+    },
+    {
+      "code": "ENG09015",
+      "name": "ERGONOMIA II",
+      "hours": 30,
+      "credits": 2,
+      "stage": 7,
+      "nature": "Eletiva",
+      "prerequisites": [
+        "ENG09061",
+        "ENG09005"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09017",
+      "name": "MANUTENÇÃO E CONFIABILIDADE",
+      "hours": 30,
+      "credits": 2,
+      "stage": 7,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG09004"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09025",
+      "name": "SISTEMAS DE INFORMAÇÃO",
+      "hours": 60,
+      "credits": 4,
+      "stage": 7,
+      "nature": "Obrigatória",
+      "prerequisites": [],
+      "minMandatoryCredits": 130
+    },
+    {
+      "code": "ENG09032",
+      "name": "ECONOMIA DOS TRANSPORTES",
+      "hours": 60,
+      "credits": 4,
+      "stage": 7,
+      "nature": "Eletiva",
+      "prerequisites": [],
+      "minMandatoryCredits": 165
+    },
+    {
+      "code": "ENG09034",
+      "name": "GERENCIAMENTO DE SERVIÇOS EM PRODUÇÃO E TRANSPORTES",
+      "hours": 60,
+      "credits": 4,
+      "stage": 7,
+      "nature": "Obrigatória",
+      "prerequisites": [],
+      "minMandatoryCredits": 130
+    },
+    {
+      "code": "ENG09036",
+      "name": "ENGENHARIA DE TRÁFEGO",
+      "hours": 60,
+      "credits": 4,
+      "stage": 7,
+      "nature": "Eletiva",
+      "prerequisites": [],
+      "minMandatoryCredits": 110
+    },
+    {
+      "code": "ENG09047",
+      "name": "ENGENHARIA ECONÔMICA E ANÁLISE MULTICRITERIAL",
+      "hours": 60,
+      "credits": 4,
+      "stage": 7,
+      "nature": "Obrigatória",
+      "prerequisites": [],
+      "minMandatoryCredits": 130
+    },
+    {
+      "code": "ENG09063",
+      "name": "MANUFATURA AVANÇADA E FÁBRICAS INTELIGENTES",
+      "hours": 60,
+      "credits": 4,
+      "stage": 7,
+      "nature": "Eletiva",
+      "prerequisites": [
+        "ENG09016"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09064",
+      "name": "PRÁTICA DE ENGENHARIA DE PRODUÇÃO 1",
+      "hours": 90,
+      "credits": 6,
+      "stage": 7,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "MAT01169",
+        "ENG04058",
+        "ENG03021",
+        "ENG07024",
+        "IPH01027"
+      ],
+      "minMandatoryCredits": 130
+    },
+    {
+      "code": "ENG09065",
+      "name": "PROGRAMAÇÃO E SEQUENCIAMENTO DA PRODUÇÃO",
+      "hours": 30,
+      "credits": 2,
+      "stage": 7,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG09061"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09066",
+      "name": "INOVAÇÃO VIA MATERIAIS E PROCESSOS DE FABRICAÇÃO",
+      "hours": 30,
+      "credits": 2,
+      "stage": 7,
+      "nature": "Eletiva",
+      "prerequisites": [
+        "ENG02015",
+        "ENG01140"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09023",
+      "name": "PLANEJAMENTO ESTRATÉGICO DA PRODUÇÃO",
+      "hours": 30,
+      "credits": 2,
+      "stage": 8,
+      "nature": "Eletiva",
+      "prerequisites": [],
+      "minMandatoryCredits": 165
+    },
+    {
+      "code": "ENG09024",
+      "name": "LOGÍSTICA E DISTRIBUIÇÃO",
+      "hours": 60,
+      "credits": 4,
+      "stage": 8,
+      "nature": "Eletiva",
+      "prerequisites": [],
+      "minMandatoryCredits": 165
+    },
+    {
+      "code": "ENG09044",
+      "name": "GESTÃO DA SEGURANÇA E SAÚDE NO TRABALHO",
+      "hours": 30,
+      "credits": 2,
+      "stage": 8,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG09005",
+        "ENG09061"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09057",
+      "name": "ANÁLISE GERENCIAL DE CUSTOS II",
+      "hours": 30,
+      "credits": 2,
+      "stage": 8,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG09056"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09067",
+      "name": "PRÁTICA DE ENGENHARIA DE PRODUÇÃO 2",
+      "hours": 90,
+      "credits": 6,
+      "stage": 8,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG09064"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09068",
+      "name": "PROJETO DE FÁBRICA E LAYOUT - A",
+      "hours": 30,
+      "credits": 2,
+      "stage": 8,
+      "nature": "Eletiva",
+      "prerequisites": [
+        "ENG09005",
+        "ENG09061"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ESTAGIO-EP",
+      "name": "ESTÁGIO SUPERVISIONADO EM ENGENHARIA DE PRODUÇÃO",
+      "hours": 180,
+      "credits": 0,
+      "stage": 8,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG03021",
+        "ENG04058",
+        "ENG07024",
+        "ENG09005",
+        "ENG09016",
+        "ENG09056",
+        "IPH01027",
+        "MAT01169"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "INF01074",
+      "name": "TECNOLOGIAS COMPUTACIONAIS - EAD",
+      "hours": 60,
+      "credits": 4,
+      "stage": 8,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG09065",
+        "ENG09025"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ADM01183",
+      "name": "CIÊNCIA, TECNOLOGIA E PRODUÇÃO",
+      "hours": 60,
+      "credits": 4,
+      "stage": 9,
+      "nature": "Eletiva",
+      "prerequisites": [
+        "ENG09016",
+        "ENG09025"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "DIR04423",
+      "name": "TÓPICOS JURÍDICOS E SOCIAIS",
+      "hours": 30,
+      "credits": 2,
+      "stage": 9,
+      "nature": "Obrigatória",
+      "prerequisites": [],
+      "minMandatoryCredits": 165
+    },
+    {
+      "code": "ENG09028",
+      "name": "GESTÃO AMBIENTAL",
+      "hours": 30,
+      "credits": 2,
+      "stage": 9,
+      "nature": "Obrigatória",
+      "prerequisites": [],
+      "minMandatoryCredits": 165
+    },
+    {
+      "code": "ENG09058",
+      "name": "ANÁLISE E GERENCIAMENTO DE RISCOS",
+      "hours": 60,
+      "credits": 4,
+      "stage": 9,
+      "nature": "Eletiva",
+      "prerequisites": [
+        "ENG09047"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09069",
+      "name": "CIÊNCIA DE DADOS EM ENGENHARIA DE PRODUÇÃO",
+      "hours": 30,
+      "credits": 2,
+      "stage": 9,
+      "nature": "Eletiva",
+      "prerequisites": [],
+      "minMandatoryCredits": 165
+    },
+    {
+      "code": "ENG09070",
+      "name": "ENGENHARIA HUMANA E SOCIOTÉCNICA",
+      "hours": 60,
+      "credits": 4,
+      "stage": 9,
+      "nature": "Eletiva",
+      "prerequisites": [],
+      "minMandatoryCredits": 165
+    },
+    {
+      "code": "ENG09071",
+      "name": "PRÁTICA DE ENGENHARIA DE PRODUÇÃO 3",
+      "hours": 90,
+      "credits": 6,
+      "stage": 9,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG09047",
+        "ENG09067",
+        "ESTAGIO-EP"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09072",
+      "name": "PROJETO SEIS SIGMA",
+      "hours": 60,
+      "credits": 4,
+      "stage": 9,
+      "nature": "Eletiva",
+      "prerequisites": [
+        "ENG09008"
+      ],
+      "minMandatoryCredits": 165
+    },
+    {
+      "code": "ENG09021",
+      "name": "GESTÃO TECNOLÓGICA",
+      "hours": 30,
+      "credits": 2,
+      "stage": 10,
+      "nature": "Obrigatória",
+      "prerequisites": [],
+      "minMandatoryCredits": 165
+    },
+    {
+      "code": "ENG09073",
+      "name": "PRÁTICA DE ENGENHARIA DE PRODUÇÃO 4",
+      "hours": 90,
+      "credits": 6,
+      "stage": 10,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG09071"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09074",
+      "name": "PROJETO E DESENVOLVIMENTO DE SOLUÇÕES PSS",
+      "hours": 60,
+      "credits": 4,
+      "stage": 10,
+      "nature": "Eletiva",
+      "prerequisites": [
+        "ENG09009",
+        "ENG09034"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "ENG09075",
+      "name": "SIMULAÇÃO",
+      "hours": 60,
+      "credits": 4,
+      "stage": 10,
+      "nature": "Eletiva",
+      "prerequisites": [
+        "ENG09065"
+      ],
+      "minMandatoryCredits": 165
+    },
+    {
+      "code": "ENG09076",
+      "name": "TECNOLOGIAS AVANÇADAS DE PRODUÇÃO",
+      "hours": 60,
+      "credits": 4,
+      "stage": 10,
+      "nature": "Eletiva",
+      "prerequisites": [
+        "ENG09016",
+        "INF01074"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "TCC-EP-B",
+      "name": "TRABALHO DE DIPLOMAÇÃO EM ENGENHARIA DE PRODUÇÃO B",
+      "hours": 90,
+      "credits": 0,
+      "stage": 10,
+      "nature": "Obrigatória",
+      "prerequisites": [
+        "ENG09071"
+      ],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "EDU03071",
+      "name": "LÍNGUA BRASILEIRA DE SINAIS (LIBRAS)",
+      "hours": 30,
+      "credits": 2,
+      "stage": null,
+      "nature": "Eletiva",
+      "prerequisites": [],
+      "minMandatoryCredits": null
+    },
+    {
+      "code": "HUM03127",
+      "name": "HISTÓRIA E RELAÇÕES ÉTNICO-RACIAIS",
+      "hours": 60,
+      "credits": 4,
+      "stage": null,
+      "nature": "Adicional",
+      "prerequisites": [],
+      "minMandatoryCredits": null
+    }
+  ],
+  "blocks": [
+    {
+      "name": "TECNOLOGIA",
+      "subjects": [
+        "ENG09016",
+        "ENG09025",
+        "INF01074",
+        "ADM01183",
+        "ENG09021",
+        "ENG09076"
+      ]
+    },
+    {
+      "name": "QUALIDADE",
+      "subjects": [
+        "ENG09004",
+        "ENG09006",
+        "ENG09008",
+        "ENG09007",
+        "ENG09066",
+        "ENG09072"
+      ]
+    },
+    {
+      "name": "PROJETO/ PRODUTO",
+      "subjects": [
+        "ENG09045",
+        "ENG09052",
+        "ENG09009",
+        "ENG09X13",
+        "ENG09034",
+        "ENG09028",
+        "ENG09074"
+      ]
+    },
+    {
+      "name": "PRODUÇÃO",
+      "subjects": [
+        "ENG09001",
+        "ENG09059",
+        "ENG09060",
+        "ENG09061",
+        "ENG09017",
+        "ENG09065",
+        "ENG09063",
+        "ENG09068",
+        "ENG09024"
+      ]
+    },
+    {
+      "name": "OTIMIZAÇÃO",
+      "subjects": [
+        "ENG09002",
+        "ENG09051",
+        "ENG09011",
+        "MAT01169",
+        "ENG09069",
+        "ENG09075"
+      ]
+    },
+    {
+      "name": "FATORES HUMANOS",
+      "subjects": [
+        "ENG09049",
+        "HUM04002",
+        "ENG09005",
+        "ENG09015",
+        "ENG09044",
+        "DIR04423",
+        "ENG09070"
+      ]
+    },
+    {
+      "name": "ECONOMIA DA PRODUÇÃO",
+      "subjects": [
+        "ENG09043",
+        "ENG09056",
+        "ENG09032",
+        "ENG09047",
+        "ENG09057",
+        "ENG09023",
+        "ENG09058"
+      ]
+    }
+  ]
+}
