@@ -1,117 +1,116 @@
 # Planeja UFRGS
 
-Protótipo full-stack e open source para planejamento de grades acadêmicas. O foco inicial é Engenharia de Produção da UFRGS.
+Planeja UFRGS é uma ferramenta open source para ajudar estudantes a montar o próximo semestre na UFRGS. Ela reúne currículo, pré-requisitos e oferta de turmas para sugerir combinações sem choque de horário e acompanhar o progresso no curso.
 
-## O que já funciona
+O foco atual é o curso de Engenharia de Produção da UFRGS. O projeto é comunitário e não possui vínculo oficial com a Universidade. Sempre confirme currículo, pré-requisitos, vagas e horários nos sistemas oficiais antes de efetuar a matrícula.
 
-- currículo completo com 78 componentes e oferta 2026/2 com 138 turmas;
-- filtros por nome, código, natureza e disponibilidade;
-- verificação de pré-requisitos;
-- geração de combinações de turmas sem conflito;
-- ordenação por menos dias e menos janelas;
-- escolha manual de turma;
-- calendário semanal e progresso por bloco;
-- rascunho local para visitantes;
-- onboarding obrigatório para uma conta sem perfil;
-- seleção manual das disciplinas concluídas por etapa;
-- importação do PDF “Histórico do Curso” diretamente no navegador;
-- disciplinas aprovadas, matriculadas e liberadas com crédito pré-marcadas;
-- cadastro e login com usuário e senha via Better Auth;
-- senha mínima de 6 caracteres;
-- solicitação de reset com token registrado no log da aplicação;
-- PostgreSQL, migrations Drizzle e plano semestral por usuário;
-- imagem Docker e stack Docker Compose para Coolify.
+## O que a aplicação faz
 
-> Este projeto é comunitário e não tem vínculo oficial com a UFRGS. Os dados do protótipo precisam ser conferidos antes de decisões de matrícula.
+- consulta disciplinas por nome, código, natureza e disponibilidade;
+- verifica pré-requisitos e créditos mínimos;
+- cria combinações de turmas sem conflito e as ordena por menos dias e janelas;
+- permite escolher turmas manualmente e visualizar a semana em calendário;
+- acompanha o progresso por bloco curricular;
+- permite marcar disciplinas cursadas manualmente ou importar o PDF “Histórico do Curso” do Portal do Aluno;
+- reconhece disciplinas aprovadas, matriculadas e com liberação de crédito;
+- oferece contas de usuário para persistir o perfil acadêmico e o plano semestral.
 
-## Desenvolvimento sem banco
+## Como usar
 
-O planejador público funciona sem PostgreSQL:
+Para experimentar o planejador publicamente, abra a aplicação e informe as disciplinas já cursadas. Você pode selecioná-las uma a uma ou importar o PDF do seu Histórico do Curso. Revise o resultado da importação: códigos antigos, equivalências curriculares e informações do documento podem exigir ajustes manuais.
+
+Depois, escolha as disciplinas pretendidas e deixe o planejador gerar opções de turmas. Use o calendário para comparar os horários e salve a combinação que prefere.
+
+## Desenvolvimento local
+
+### Pré-requisitos
+
+- Node.js 22 ou superior;
+- npm;
+- PostgreSQL 17, apenas para autenticação e persistência de dados.
+
+O catálogo e o planejador podem ser explorados sem banco de dados:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Abra `http://localhost:3000`. Cadastro, login e persistência na nuvem exigem o banco.
+Abra `http://localhost:3000`.
 
-## Desenvolvimento completo com Docker
+### Ambiente completo
+
+Para desenvolver autenticação e persistência, crie um arquivo `.env` a partir do exemplo:
 
 ```bash
 cp .env.example .env
 ```
 
-Edite `.env`, especialmente `POSTGRES_PASSWORD` e `BETTER_AUTH_SECRET`, e execute:
+Defina uma `DATABASE_URL` que aponte para seu PostgreSQL e use um `BETTER_AUTH_SECRET` aleatório com pelo menos 32 caracteres. Em seguida, aplique as migrations e inicie a aplicação:
 
 ```bash
+npm run db:migrate
+npm run dev
+```
+
+Como alternativa, o `docker compose` inicia PostgreSQL, aplica migrations e executa a aplicação:
+
+```bash
+cp .env.example .env
+# ajuste POSTGRES_PASSWORD e BETTER_AUTH_SECRET no .env
 docker compose up --build
 ```
 
-Somente o serviço `app` deve receber um domínio no Coolify. O PostgreSQL não publica portas no host.
+## Comandos úteis
 
-## Reset de senha
-
-O usuário solicita o reset em `/entrar`. O Better Auth grava uma linha JSON no log do container `app`:
-
-```json
-{"event":"password_reset_requested","username":"aluno","resetUrl":"https://...","resetToken":"..."}
+```bash
+npm run dev          # servidor de desenvolvimento
+npm test             # testes
+npm run build        # build de produção
+npx tsc --noEmit     # checagem de tipos
+npm run check        # lint e formatação com Biome
+npm run db:generate  # gera uma migration após mudar o schema
+npm run db:migrate   # aplica migrations pendentes
 ```
 
-O administrador deve enviar ao usuário somente o `resetUrl`. O token é de uso único e temporário. Como o token concede acesso à conta, restrinja o acesso aos logs e configure retenção curta no Coolify.
+## Dados do currículo e da oferta
 
-## Deploy no Coolify
-
-1. Crie um recurso a partir do repositório usando o build pack Docker Compose.
-2. Configure as variáveis obrigatórias detectadas no `docker-compose.yml`.
-3. Use uma URL pública HTTPS em `BETTER_AUTH_URL`.
-4. Use a mesma origem em `BETTER_AUTH_TRUSTED_ORIGINS`.
-5. Atribua o domínio apenas ao serviço `app`, porta interna `3000`.
-6. Habilite backup do volume `postgres_data` para armazenamento externo.
-7. Faça o primeiro deploy; o serviço `migrate` aplica as migrations antes de iniciar o app.
-
-Não configure redes customizadas: o Coolify cria a rede isolada da stack.
-
-## Dados abertos
+Os dados públicos ficam versionados em `data/`:
 
 ```text
 data/
 ├── courses/ufrgs/engenharia-de-producao/
 │   ├── course.json
-│   └── curricula/2024-1.json
+│   └── curricula/2026-1.json
 └── offerings/ufrgs/engenharia-de-producao/2026-2.json
 ```
 
-O catálogo público completo fica nos JSONs versionados em `data/`. A aplicação consome a projeção gerada em `src/data/generated/catalog.json`.
+A aplicação lê a projeção em `src/data/generated/catalog.json`. Ao alterar dados curriculares, mantenha esse catálogo sincronizado e valide o comportamento com os testes.
 
-### Normalizações conhecidas
-
-Os arquivos fornecidos tinham códigos antigos ou incorretos. O catálogo preserva aliases para reconhecer históricos e ofertas antigas:
-
-- Engenharia da Qualidade A: `MAT01355` → `ENG09008`;
-- Sistemas de Produção: `ENG09X14` → `ENG09059`;
-- Sistemas de Produção Enxuta: `ENG09X15` → `ENG09060`;
-- Planejamento e Controle da Produção: `ENG09043` → `ENG09061`;
-- Processos da Indústria Química: `ENG07015` → `ENG07024`;
-- Tópicos Jurídicos e Sociais: `DIR04016` → `DIR04423`.
-
-`ENG09074` foi corrigida para 60 horas e 4 créditos. `ENG09032` foi normalizada para 4 créditos.
-
-## Comandos
-
-```bash
-npm test            # regras do motor
-npm run build       # build de produção
-npx tsc --noEmit    # tipos
-npm run db:generate # nova migration
-npm run db:migrate  # aplicar migrations
-```
+O campo `aliases` do currículo é reservado exclusivamente para códigos diferentes da mesma disciplina. Não adicione como alias códigos de componentes distintos, mesmo quando tenham nomes parecidos ou relação de pré-requisito: isso faz a importação do histórico unir disciplinas indevidamente.
 
 ## Arquitetura
 
-- TanStack Start + React;
-- Tailwind CSS e componentes no padrão shadcn/ui;
-- Better Auth;
-- Drizzle ORM;
-- PostgreSQL 17;
-- Vitest;
-- Nitro/Node para produção.
+- TanStack Start e React;
+- Tailwind CSS e componentes baseados em shadcn/ui;
+- PDF.js para leitura do histórico;
+- Better Auth para autenticação;
+- Drizzle ORM e PostgreSQL para persistência;
+- Vitest para testes;
+- Nitro/Node no servidor de produção.
+
+## Como contribuir
+
+Contribuições são bem-vindas, especialmente para corrigir dados curriculares, ampliar o suporte a cursos e melhorar o planejamento.
+
+1. Abra uma issue para discutir mudanças grandes, novas fontes de dados ou regras acadêmicas ambíguas.
+2. Faça um fork e crie uma branch descritiva a partir de `master`.
+3. Faça mudanças pequenas e focadas. Para alterações em dados, registre a fonte e confira códigos, créditos, pré-requisitos e equivalências.
+4. Execute `npm run check`, `npx tsc --noEmit` e `npm test`.
+5. Envie um pull request explicando o problema, a solução e como ela foi validada.
+
+Não inclua informações pessoais, históricos acadêmicos, credenciais, arquivos `.env` ou tokens nos commits e pull requests.
+
+## Licença
+
+Este repositório ainda não declara uma licença. Antes de reutilizar o código fora das condições padrão de copyright, abra uma issue para alinhar o licenciamento.
