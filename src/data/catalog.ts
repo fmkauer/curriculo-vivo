@@ -1,36 +1,60 @@
-import rawCatalog from './generated/catalog.json'
-import type { Offering, Subject } from '#/domain/planner/types'
+import type { Section, Subject } from "#/domain/planner/types";
+import program from "../../data/courses/ufrgs/engenharia-de-producao/course.json";
+import curriculum from "../../data/courses/ufrgs/engenharia-de-producao/curricula/2026-1.json";
+import report from "../../data/offerings/ufrgs/engenharia-de-producao/2027-1.json";
 
-type RawSubject = Omit<Subject, 'blocks'>
+export const course = {
+	name: program.name,
+	institution: program.institution.toUpperCase(),
+	curriculum: curriculum.version,
+	term: report.term,
+	retrievedAt: report.source.retrievedAt,
+};
 
-export const course = rawCatalog.course
-export const aliases = rawCatalog.aliases as Record<string, string[]>
-export const aliasToCanonical = new Map(
-  Object.entries(aliases).flatMap(([canonical, values]) => values.map((alias) => [alias, canonical])),
-)
-
-export const curriculumBlocks = rawCatalog.blocks.map((block) => ({
-  name: block.name,
-  subjects: block.subjects,
-  total: block.subjects.length,
-}))
-
-const blocksBySubject = new Map<string, string[]>()
-for (const block of curriculumBlocks) {
-  for (const code of block.subjects) {
-    blocksBySubject.set(code, [...(blocksBySubject.get(code) ?? []), block.name])
-  }
+export const aliases: Record<string, string[]> = curriculum.aliases;
+export const alternatives: Record<string, string[]> = curriculum.alternatives;
+const aliasToCanonical = new Map(
+	Object.entries(aliases).flatMap(([canonical, values]) =>
+		values.map((alias) => [alias, canonical] as const),
+	),
+);
+export function canonicalizeCode(code: string) {
+	const normalized = code.trim().toUpperCase();
+	return aliasToCanonical.get(normalized) ?? normalized;
 }
 
-export const subjects: Subject[] = (rawCatalog.subjects as RawSubject[]).map((subject) => ({
-  ...subject,
-  nature: subject.nature as Subject['nature'],
-  blocks: blocksBySubject.get(subject.code) ?? [],
-  allowConflict: subject.code === 'INF01074',
-}))
+// A distance and a classroom option satisfy one requirement. Keep each offering's
+// actual code on its sections, even when both have the same class label.
+const requirements = new Map(
+	Object.entries(alternatives).flatMap(([code, options]) =>
+		options.map((option) => [option, code] as const),
+	),
+);
+export function requirementFor(code: string) {
+	const canonical = canonicalizeCode(code);
+	return requirements.get(canonical) ?? canonical;
+}
 
-export const offerings = rawCatalog.offerings as Offering[]
-export const sectionsBySubject = Object.fromEntries(offerings.map((item) => [item.subjectCode, item.sections]))
-export const subjectByCode = new Map(subjects.map((subject) => [subject.code, subject]))
-
-export const canonicalizeCode = (code: string) => aliasToCanonical.get(code.trim().toUpperCase()) ?? code.trim().toUpperCase()
+export const curriculumBlocks = curriculum.blocks.map((block) => ({
+	...block,
+	total: block.subjects.length,
+}));
+export const subjects: Subject[] = curriculum.subjects.map((subject) => ({
+	...subject,
+	nature: subject.nature as Subject["nature"],
+	blocks: curriculumBlocks
+		.filter((block) => block.subjects.includes(subject.code))
+		.map((block) => block.name),
+	allowConflict: subject.code === "INF01074",
+}));
+export const subjectByCode = new Map(
+	subjects.map((subject) => [subject.code, subject]),
+);
+export const offerings = report.offerings;
+export const sectionsBySubject: Record<string, Section[]> = {};
+for (const { subjectCode, subjectName, sections } of offerings) {
+	const key = requirementFor(subjectCode);
+	sectionsBySubject[key] ??= [];
+	for (const section of sections)
+		sectionsBySubject[key].push({ ...section, subjectCode, subjectName });
+}

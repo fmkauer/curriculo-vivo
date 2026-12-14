@@ -17,6 +17,9 @@
     ],
     "DIR04423": [
       "DIR04016"
+    ],
+    "ENG09062": [
+      "ENG09X13"
     ]
   },
   "subjects": [
@@ -459,7 +462,7 @@
       "minMandatoryCredits": null
     },
     {
-      "code": "ENG09X13",
+      "code": "ENG09062",
       "name": "GERENCIAMENTO ÁGIL DE PROJETOS",
       "hours": 30,
       "credits": 2,
@@ -955,7 +958,7 @@
         "ENG09045",
         "ENG09052",
         "ENG09009",
-        "ENG09X13",
+        "ENG09062",
         "ENG09034",
         "ENG09028",
         "ENG09074"
@@ -1010,5 +1013,13 @@
         "ENG09058"
       ]
     }
-  ]
+  ],
+  "alternatives": {
+    "MAT01355": [
+      "MAT01214"
+    ],
+    "MAT01169": [
+      "MAT01215"
+    ]
+  }
 }

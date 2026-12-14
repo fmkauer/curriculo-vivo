@@ -13,13 +13,13 @@ O foco atual é o curso de Engenharia de Produção da UFRGS. O projeto é comun
 - acompanha o progresso por bloco curricular;
 - permite marcar disciplinas cursadas manualmente ou importar o PDF “Histórico do Curso” do Portal do Aluno;
 - reconhece disciplinas aprovadas, matriculadas e com liberação de crédito;
-- oferece contas de usuário para persistir o perfil acadêmico e o plano semestral.
+- salva o histórico na conta de usuário e mantém o rascunho de cada semestre no navegador.
 
 ## Como usar
 
 Para experimentar o planejador publicamente, abra a aplicação e informe as disciplinas já cursadas. Você pode selecioná-las uma a uma ou importar o PDF do seu Histórico do Curso. Revise o resultado da importação: códigos antigos, equivalências curriculares e informações do documento podem exigir ajustes manuais.
 
-Depois, escolha as disciplinas pretendidas e deixe o planejador gerar opções de turmas. Use o calendário para comparar os horários e salve a combinação que prefere.
+Depois, escolha as disciplinas pretendidas e deixe o planejador gerar opções de turmas. Use o calendário para comparar os horários ou a lista por dia. O navegador salva a combinação escolhida automaticamente.
 
 ## Desenvolvimento local
 
@@ -75,19 +75,19 @@ npm run db:migrate   # aplica migrations pendentes
 
 ## Dados do currículo e da oferta
 
-Os dados públicos ficam versionados em `data/`:
+O planejador lê os arquivos versionados em `data/` diretamente, por meio de [catalog.ts](src/data/catalog.ts). A oferta ativa de Engenharia de Produção é [2027-1](data/offerings/ufrgs/engenharia-de-producao/2027-1.json). O [currículo 2026-1](data/courses/ufrgs/engenharia-de-producao/curricula/2026-1.json) continua sendo a base de pré-requisitos. A oferta 2026-2 permanece arquivada.
 
-```text
-data/
-├── courses/ufrgs/engenharia-de-producao/
-│   ├── course.json
-│   └── curricula/2026-1.json
-└── offerings/ufrgs/engenharia-de-producao/2026-2.json
-```
+### Atualização da oferta
 
-A aplicação lê a projeção em `src/data/generated/catalog.json`. Ao alterar dados curriculares, mantenha esse catálogo sincronizado e valide o comportamento com os testes.
+1. No [Portal do Aluno](https://www1.ufrgs.br/intranet/portal/public/index.php?cods=1,1,1,224), abra “Horários e Vagas por Grupo de Matrícula”. Selecione Engenharia de Produção e o período desejado. Salve a página com a tabela carregada em uma pasta privada fora do repositório. O HTML pode conter dados pessoais.
+2. Execute `node scripts/import-offering.mjs "/caminho/relatorio.html" 2027-1` com o período desejado. O importador confere o grupo e o período, usa a data do relatório e extrai apenas os campos da oferta. As vagas são as oferecidas ao grupo de matrícula, não o saldo disponível.
+3. Ao trocar o período, ajuste o import da oferta em `src/data/catalog.ts`. Confira os códigos, as turmas, os horários e os totais contra o portal antes de atualizar os testes. Execute `npm test`, `npx tsc --noEmit` e `npm run build`.
 
-O campo `aliases` do currículo é reservado exclusivamente para códigos diferentes da mesma disciplina. Não adicione como alias códigos de componentes distintos, mesmo quando tenham nomes parecidos ou relação de pré-requisito: isso faz a importação do histórico unir disciplinas indevidamente.
+### Correspondência curricular
+
+O relatório curricular da UFRGS de Engenharia de Produção de 2026/1 (curso 322, currículo 211) registra ENG09062 para Gerenciamento Ágil de Projetos, DIR04016 como equivalente de DIR04423 e dois grupos de alternativas de matemática. O campo `aliases` preserva os códigos anteriores da mesma disciplina, inclusive ENG09X13 nos históricos salvos. Não adicione disciplinas distintas como aliases.
+
+O campo `alternatives` agrupa as opções presencial e EAD de Álgebra Linear I (MAT01355 e MAT01214) e Cálculo Numérico (MAT01169 e MAT01215). Cada grupo satisfaz um único requisito e conta créditos uma só vez. As turmas mantêm o código e o horário originais do portal.
 
 ## Arquitetura
 
