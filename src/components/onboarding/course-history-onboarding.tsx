@@ -1,70 +1,379 @@
-import { useMemo, useRef, useState } from 'react'
-import { Check, ChevronRight, FileText, GraduationCap, LoaderCircle, Search, Upload, X } from 'lucide-react'
-import { subjects } from '#/data/catalog'
-import { parseHistoryPdf, type ImportedHistory } from '#/domain/history/parse-history'
-import { Button } from '#/components/ui/button'
+import {
+	ArrowRight,
+	Check,
+	FileUp,
+	LibraryBig,
+	ListChecks,
+	LoaderCircle,
+	Upload,
+	X,
+} from "lucide-react";
+import { useRef, useState } from "react";
+import {
+	displayName,
+	matches,
+	SubjectIcon,
+	SubjectSearch,
+} from "#/components/academic";
+import { Button } from "#/components/ui/button";
+import { aliases, alternatives, course, subjects } from "#/data/catalog";
+import {
+	type ImportedHistory,
+	parseHistoryPdf,
+} from "#/domain/history/parse-history";
 
 export type AcademicProfile = {
-  completedCodes: string[]
-  studentName?: string | null
-  enrollment?: string | null
-  importedAt?: string | null
-}
+	completedCodes: string[];
+	studentName?: string | null;
+	enrollment?: string | null;
+	importedAt?: string | null;
+};
 
-export function CourseHistoryOnboarding({ initial, onComplete }: { initial?: AcademicProfile | null; onComplete: (profile: AcademicProfile) => Promise<void> }) {
-  const inputRef = useRef<HTMLInputElement>(null)
-  const [completed, setCompleted] = useState(new Set(initial?.completedCodes ?? []))
-  const [search, setSearch] = useState('')
-  const [stage, setStage] = useState<number | 'all'>('all')
-  const [imported, setImported] = useState<ImportedHistory | null>(null)
-  const [importing, setImporting] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [error, setError] = useState('')
+const stages = [...new Set(subjects.map((s) => s.stage))];
+const stageName = (stage: number | null) =>
+	stage ? `Etapa ${stage}` : "Sem etapa";
+type Props = {
+	initial?: AcademicProfile | null;
+	onComplete: (profile: AcademicProfile) => Promise<void>;
+	onCancel: () => void;
+};
 
-  const visible = useMemo(() => subjects.filter((subject) => {
-    const query = search.toLocaleLowerCase('pt-BR')
-    return (!query || `${subject.code} ${subject.name}`.toLocaleLowerCase('pt-BR').includes(query)) && (stage === 'all' || subject.stage === stage)
-  }), [search, stage])
+export function CourseHistoryOnboarding({
+	initial,
+	onComplete,
+	onCancel,
+}: Props) {
+	const input = useRef<HTMLInputElement>(null);
+	const [completed, setCompleted] = useState(
+		new Set(initial?.completedCodes ?? []),
+	);
+	const [search, setSearch] = useState("");
+	const [stage, setStage] = useState("all");
+	const [onlySelected, setOnlySelected] = useState(false);
+	const [imported, setImported] = useState<ImportedHistory | null>(null);
+	const [importing, setImporting] = useState(false);
+	const [dragging, setDragging] = useState(false);
+	const [saving, setSaving] = useState(false);
+	const [error, setError] = useState("");
 
-  const importFile = async (file?: File) => {
-    if (!file) return
-    setImporting(true); setError('')
-    try {
-      const result = await parseHistoryPdf(file)
-      if (!result.items.length) throw new Error('Não encontrei disciplinas concluídas neste PDF. Confirme se é o “Histórico do Curso” da UFRGS.')
-      setImported(result)
-      setCompleted(new Set(result.items.map((item) => item.code)))
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Não foi possível ler o PDF.')
-    } finally { setImporting(false) }
-  }
+	const importFile = async (file?: File) => {
+		if (!file || importing || saving) return;
+		setImporting(true);
+		setError("");
+		try {
+			const result = await parseHistoryPdf(file);
+			if (!result.items.length) throw new Error();
+			setImported(result);
+			setCompleted(new Set(result.items.map((item) => item.code)));
+			setSearch("");
+			setStage("all");
+			setOnlySelected(true);
+		} catch {
+			setError(
+				"Não encontrei disciplinas. Use o PDF “Histórico do Curso” do Portal do Aluno ou marque as disciplinas manualmente.",
+			);
+		} finally {
+			setImporting(false);
+		}
+	};
 
-  const toggle = (code: string) => setCompleted((current) => {
-    const next = new Set(current)
-    if (next.has(code)) next.delete(code); else next.add(code)
-    return next
-  })
+	function change(codes: string[], checked: boolean) {
+		const next = new Set(completed);
+		for (const code of codes) {
+			if (checked) next.add(code);
+			else next.delete(code);
+		}
+		setCompleted(next);
+	}
 
-  const credits = subjects.filter((subject) => completed.has(subject.code)).reduce((sum, subject) => sum + subject.credits, 0)
+	const visible = subjects.filter(
+		(subject) =>
+			(stage === "all" || String(subject.stage) === stage) &&
+			(!onlySelected || completed.has(subject.code)) &&
+			matches(subject, search),
+	);
+	const credits = subjects.reduce(
+		(total, s) => total + (completed.has(s.code) ? s.credits : 0),
+		0,
+	);
+	const busy = importing || saving;
+	const save = async () => {
+		setSaving(true);
+		try {
+			await onComplete({
+				...initial,
+				completedCodes: [...completed],
+				...(imported && {
+					studentName: imported.studentName,
+					enrollment: imported.enrollment,
+					importedAt: new Date().toISOString(),
+				}),
+			});
+		} finally {
+			setSaving(false);
+		}
+	};
 
-  return <div className="min-h-screen bg-[#f5f7fb] text-slate-950">
-    <header className="border-b border-blue-950/10 bg-gradient-to-br from-blue-950 via-blue-800 to-blue-600 text-white">
-      <div className="mx-auto max-w-6xl px-5 py-8"><div className="mb-5 flex items-center gap-3"><div className="grid size-11 place-items-center rounded-2xl bg-white/15"><GraduationCap /></div><div><strong className="text-lg">Planeja UFRGS</strong><p className="text-xs text-blue-100">Configure seu ponto de partida</p></div></div><p className="text-sm font-semibold text-blue-200">ETAPA 1 DE 2</p><h1 className="mt-2 max-w-2xl text-3xl font-black tracking-tight sm:text-4xl">Quais disciplinas você já cursou?</h1><p className="mt-2 max-w-2xl text-sm text-blue-100">Isso permite calcular pré-requisitos, créditos e o melhor caminho para os próximos semestres.</p></div>
-    </header>
+	return (
+		<main className="wrap history">
+			<div className="intro">
+				<div>
+					<div className="steps">
+						<span aria-current="step">
+							<b>1</b> Histórico
+						</span>
+						<i />
+						<span>
+							<b>2</b> Planejador
+						</span>
+					</div>
+					<h1>Quais disciplinas você já cursou?</h1>
+					<p>
+						<span className="course-mobile">{course.name} · </span>Marque as
+						disciplinas concluídas ou importe seu histórico para montar a grade
+						de {course.term.replace("-", "/")}.
+					</p>
+				</div>
+				<img src="/study.svg" alt="" className="art" width="320" height="144" />
+			</div>
 
-    <main className="mx-auto max-w-6xl space-y-5 px-4 py-6 sm:px-5">
-      <section className="rounded-2xl border border-blue-200 bg-white p-5 shadow-sm">
-        <div className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center"><div className="flex gap-3"><div className="grid size-11 shrink-0 place-items-center rounded-xl bg-blue-50 text-blue-700"><FileText /></div><div><h2 className="font-extrabold">Importe seu Histórico do Curso</h2><p className="mt-1 text-xs text-slate-500">Envie o PDF do Portal do Aluno. Aprovadas, matriculadas e liberações com crédito serão marcadas.</p></div></div><input ref={inputRef} type="file" accept="application/pdf,.pdf" className="hidden" onChange={(event) => importFile(event.target.files?.[0])} /><Button onClick={() => inputRef.current?.click()} disabled={importing}>{importing ? <LoaderCircle className="size-4 animate-spin" /> : <Upload className="size-4" />}{importing ? 'Lendo histórico…' : 'Selecionar PDF'}</Button></div>
-        {error && <div className="mt-4 flex gap-2 rounded-xl bg-red-50 p-3 text-xs font-semibold text-red-700"><X className="size-4 shrink-0" />{error}</div>}
-        {imported && <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-800"><div className="flex items-center gap-2 font-bold"><Check className="size-4" /> Histórico importado: {imported.items.length} disciplinas reconhecidas</div><p className="mt-1 text-xs">{imported.studentName ? `${imported.studentName} · ` : ''}{imported.items.filter((item) => item.status === 'Matriculado').length} matriculadas consideradas concluídas no planejamento.</p>{imported.ignoredCodes.length > 0 && <p className="mt-2 text-[11px] text-amber-800">Ignoradas por não pertencerem ao currículo atual: {imported.ignoredCodes.join(', ')}.</p>}</div>}
-      </section>
-
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-100 p-4"><div className="flex flex-col gap-3 sm:flex-row"><label className="relative flex-1"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar disciplina ou código" className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm outline-none focus:border-blue-500" /></label><select value={stage} onChange={(event) => setStage(event.target.value === 'all' ? 'all' : Number(event.target.value))} className="h-11 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold"><option value="all">Todas as etapas</option>{Array.from({ length: 10 }, (_, index) => index + 1).map((value) => <option key={value} value={value}>Etapa {value}</option>)}</select></div><div className="mt-4 flex flex-wrap items-center justify-between gap-3"><p className="text-xs text-slate-500">Revise o resultado e ajuste manualmente se necessário.</p><div className="flex gap-2"><span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700">{completed.size} disciplinas</span><span className="rounded-full bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">{credits} créditos</span></div></div></div>
-        <div className="grid max-h-[52vh] gap-2 overflow-y-auto p-3 sm:grid-cols-2 lg:grid-cols-3">{visible.map((subject) => <label key={subject.code} className={`flex cursor-pointer gap-3 rounded-xl border p-3 transition ${completed.has(subject.code) ? 'border-blue-500 bg-blue-50 ring-1 ring-blue-100' : 'border-slate-200 hover:border-slate-300'}`}><input type="checkbox" checked={completed.has(subject.code)} onChange={() => toggle(subject.code)} className="mt-0.5 size-4 accent-blue-600" /><span><strong className="block text-xs leading-snug">{subject.name}</strong><span className="mt-1 block text-[11px] text-slate-500">{subject.code} · {subject.credits} cr. · etapa {subject.stage ?? 'livre'}</span></span></label>)}</div>
-      </section>
-
-      <div className="sticky bottom-4 flex items-center justify-between gap-4 rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-xl backdrop-blur"><p className="hidden text-xs text-slate-500 sm:block">Você poderá editar seu histórico depois.</p><Button className="ml-auto" disabled={saving} onClick={async () => { setSaving(true); await onComplete({ completedCodes: [...completed], studentName: imported?.studentName, enrollment: imported?.enrollment, importedAt: imported ? new Date().toISOString() : null }); setSaving(false) }}>{saving ? <LoaderCircle className="size-4 animate-spin" /> : null}Continuar para o planejador <ChevronRight className="size-4" /></Button></div>
-    </main>
-  </div>
+			<div className="history-layout">
+				<section className="panel catalog">
+					<div className="p-5 sm:p-6">
+						<div className="flex flex-wrap items-center justify-between gap-2">
+							<h2>
+								<LibraryBig size={21} /> Disciplinas do curso
+							</h2>
+							<button
+								type="button"
+								className="text-link"
+								aria-pressed={onlySelected}
+								onClick={() => setOnlySelected(!onlySelected)}
+							>
+								{onlySelected
+									? "Mostrar todas"
+									: `Selecionadas (${completed.size})`}
+							</button>
+						</div>
+						<div className="mt-5 flex flex-col gap-3 sm:flex-row">
+							<SubjectSearch value={search} onChange={setSearch} />
+							<select
+								value={stage}
+								onChange={(e) => setStage(e.target.value)}
+								aria-label="Filtrar por etapa"
+							>
+								<option value="all">Todas as etapas</option>
+								{stages.map((value) => (
+									<option key={String(value)} value={String(value)}>
+										{stageName(value)}
+									</option>
+								))}
+							</select>
+						</div>
+					</div>
+					{!visible.length && (
+						<div className="empty">
+							<p>
+								{onlySelected && !completed.size
+									? "Nenhuma disciplina selecionada."
+									: "Nenhuma disciplina encontrada."}
+							</p>
+							<button
+								type="button"
+								className="text-link mt-2"
+								onClick={() => {
+									setStage("all");
+									setOnlySelected(false);
+									setSearch("");
+								}}
+							>
+								Ver todas as disciplinas
+							</button>
+						</div>
+					)}
+					{stages.map((value) => {
+						const group = visible.filter((s) => s.stage === value);
+						if (!group.length) return null;
+						const count = group.filter((s) => completed.has(s.code)).length;
+						const all = count === group.length;
+						return (
+							<div key={String(value)}>
+								<div className="group-label">
+									<h3>
+										{stageName(value)}{" "}
+										<span>
+											{count}/{group.length}
+										</span>
+									</h3>
+									<button
+										type="button"
+										disabled={busy}
+										className="text-link"
+										onClick={() =>
+											change(
+												group.map((s) => s.code),
+												!all,
+											)
+										}
+									>
+										{all
+											? "Desmarcar"
+											: search.trim()
+												? "Marcar resultados"
+												: "Marcar todas"}
+									</button>
+								</div>
+								{group.map((subject) => {
+									const checked = completed.has(subject.code);
+									return (
+										<label key={subject.code} className="subject-row">
+											<SubjectIcon subject={subject} />
+											<span className="min-w-0 flex-1">
+												<strong>{displayName(subject.name)}</strong>
+												<small>
+													{[
+														subject.code,
+														...(alternatives[subject.code] ?? []),
+														...(aliases[subject.code] ?? []),
+													].join(" / ")}{" "}
+													<i /> {subject.credits} cr. <i /> {subject.nature}
+												</small>
+											</span>
+											<input
+												type="checkbox"
+												disabled={busy}
+												checked={checked}
+												onChange={(e) =>
+													change([subject.code], e.target.checked)
+												}
+											/>
+										</label>
+									);
+								})}
+							</div>
+						);
+					})}
+				</section>
+				<aside className="side">
+					<section className="panel upload">
+						<h2>
+							<FileUp size={21} /> Importar histórico
+						</h2>
+						<p>
+							Use o PDF do <strong>Histórico do Curso</strong> disponível no
+							Portal do Aluno da UFRGS.
+						</p>
+						<input
+							ref={input}
+							hidden
+							type="file"
+							accept="application/pdf,.pdf"
+							onChange={(e) => {
+								importFile(e.target.files?.[0]);
+								e.target.value = "";
+							}}
+						/>
+						<button
+							type="button"
+							disabled={busy}
+							className={`drop ${dragging ? "dragging" : ""}`}
+							onClick={() => input.current?.click()}
+							onDragOver={(e) => {
+								e.preventDefault();
+								setDragging(true);
+							}}
+							onDragLeave={() => setDragging(false)}
+							onDrop={(e) => {
+								e.preventDefault();
+								setDragging(false);
+								importFile(e.dataTransfer.files[0]);
+							}}
+						>
+							{importing ? (
+								<LoaderCircle className="animate-spin" />
+							) : (
+								<Upload size={23} />
+							)}
+							{importing ? "Lendo histórico…" : "Selecionar PDF"}
+							<span className="hidden sm:block">ou arraste o arquivo aqui</span>
+						</button>
+						{error && (
+							<p role="alert" className="text-red-700">
+								{error}
+							</p>
+						)}
+						{imported && (
+							<div
+								aria-live="polite"
+								className="mt-4 text-[13px] text-emerald-800"
+							>
+								<Check className="mr-1 inline" size={16} />
+								{imported.items.length} reconhecidas. Revise a seleção,
+								incluindo{" "}
+								{
+									imported.items.filter((i) => i.status === "Matriculado")
+										.length
+								}{" "}
+								matriculadas.
+								{imported.ignoredCodes.length > 0 && (
+									<div className="mt-2 text-amber-800">
+										Códigos sem correspondência no currículo:{" "}
+										{imported.ignoredCodes.join(", ")}.
+									</div>
+								)}
+							</div>
+						)}
+					</section>
+					<section className="panel summary">
+						<div className="flex items-center justify-between gap-2">
+							<h2>
+								<ListChecks size={21} /> Sua seleção
+							</h2>
+							{initial && (
+								<button
+									type="button"
+									className="text-link"
+									disabled={busy}
+									onClick={onCancel}
+								>
+									Cancelar
+								</button>
+							)}
+						</div>
+						<div className="totals" aria-live="polite">
+							<span>
+								<b>{completed.size}</b>{" "}
+								{completed.size === 1 ? "disciplina" : "disciplinas"}
+							</span>
+							<span>
+								<b>{credits}</b> créditos
+							</span>
+						</div>
+						<Button className="w-full" disabled={busy} onClick={save}>
+							{saving ? (
+								<LoaderCircle className="animate-spin" size={18} />
+							) : null}
+							{initial ? "Salvar e voltar" : "Ir para o planejador"}
+							<ArrowRight size={18} />
+						</Button>
+						<p>
+							{completed.size || initial
+								? "Você pode editar seu histórico depois."
+								: "Calouro? Continue sem selecionar disciplinas."}
+						</p>
+					</section>
+				</aside>
+			</div>
+			{initial && (
+				<button
+					type="button"
+					disabled={busy}
+					className="mobile-cancel text-link"
+					onClick={onCancel}
+				>
+					<X size={15} /> Cancelar edição
+				</button>
+			)}
+		</main>
+	);
 }

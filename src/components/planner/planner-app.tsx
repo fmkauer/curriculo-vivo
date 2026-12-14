@@ -1,117 +1,585 @@
-import { useEffect, useMemo, useState } from 'react'
-import { BookOpen, CalendarDays, Check, ChevronLeft, ChevronRight, CircleAlert, GraduationCap, History, LogIn, Search, Trash2 } from 'lucide-react'
-import { curriculumBlocks, course, sectionsBySubject, subjects } from '#/data/catalog'
-import { completedMandatoryCredits, findBestConflictSchedule, generateSchedules, getConflictPairs, isReleased, releaseReason } from '#/domain/planner/engine'
-import { Button } from '#/components/ui/button'
-import { WeeklyCalendar } from './weekly-calendar'
+import {
+	BookOpen,
+	CalendarDays,
+	ChartNoAxesColumn,
+	Check,
+	ChevronLeft,
+	ChevronRight,
+	CircleAlert,
+	History,
+	List,
+	LockKeyhole,
+	Trash2,
+	X,
+} from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { Button } from "#/components/ui/button";
+import {
+	course,
+	curriculumBlocks,
+	sectionsBySubject,
+	subjects,
+} from "#/data/catalog";
+import { emptyDraft, readDraft, storageKey } from "#/domain/planner/draft";
+import {
+	completedMandatoryCredits,
+	findBestConflictSchedule,
+	generateSchedules,
+	getConflictPairs,
+	isReleased,
+	releaseReason,
+} from "#/domain/planner/engine";
+import type { PlannedSection, Section, Subject } from "#/domain/planner/types";
+import { displayName, matches, SubjectSearch } from "../academic";
+import { colors, days, sectionName, WeeklyCalendar } from "./weekly-calendar";
 
-const storageKey = 'planeja-ufrgs-2026-2'
+const sectionTimes = (section: Section) =>
+	section.meetings
+		.map((m) => `${days[m.day - 1].slice(0, 3)} ${m.start}–${m.end}`)
+		.join(" · ");
+const teachers = (section: Section) =>
+	section.professors.map(displayName).join(", ") || "Docente a definir";
+const natures = [...new Set(subjects.map((s) => s.nature))];
 
-export function PlannerApp({ completedCodes, onEditHistory }: { completedCodes: string[]; onEditHistory: () => void }) {
-  const [selected, setSelected] = useState<Set<string>>(new Set())
-  const completed = useMemo(() => new Set(completedCodes), [completedCodes])
-  const [forced, setForced] = useState<Record<string, string>>({})
-  const [search, setSearch] = useState('')
-  const [nature, setNature] = useState('Todas')
-  const [onlyReleased, setOnlyReleased] = useState(false)
-  const [alternative, setAlternative] = useState(0)
-  const [draftLoaded, setDraftLoaded] = useState(false)
-  const mandatoryCredits = useMemo(() => completedMandatoryCredits(subjects, completed), [completed])
+export function PlannerApp({
+	completedCodes,
+	onEditHistory,
+}: {
+	completedCodes: string[];
+	onEditHistory: () => void;
+}) {
+	const completed = useMemo(() => new Set(completedCodes), [completedCodes]);
+	const mandatoryCredits = useMemo(
+		() => completedMandatoryCredits(subjects, completed),
+		[completed],
+	);
+	const [draft, setDraft] = useState(() => {
+		try {
+			return readDraft(
+				localStorage.getItem(storageKey),
+				completed,
+				mandatoryCredits,
+			);
+		} catch {
+			return emptyDraft();
+		}
+	});
+	const [failed, setFailed] = useState(false);
+	const { selected, forced, alternative } = draft;
+	const [search, setSearch] = useState("");
+	const [nature, setNature] = useState("");
+	const [filter, setFilter] = useState("all");
+	const [list, setList] = useState(
+		() => window.matchMedia("(max-width: 700px)").matches,
+	);
+	const [showWeek, setShowWeek] = useState(false);
+	const [undo, setUndo] = useState<typeof draft | null>(null);
 
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(storageKey) ?? '{}')
-      setSelected(new Set(saved.selected ?? []))
-      setForced(saved.forced ?? {})
-    } catch { /* rascunho inválido é ignorado */ }
-    finally { setDraftLoaded(true) }
-  }, [])
+	useEffect(() => {
+		try {
+			localStorage.setItem(storageKey, JSON.stringify(draft));
+		} catch {
+			setFailed(true);
+		}
+	}, [draft]);
 
-  useEffect(() => {
-    if (!draftLoaded) return
-    localStorage.setItem(storageKey, JSON.stringify({ selected: [...selected], forced }))
-  }, [selected, forced, draftLoaded])
-
-  const offered = subjects.filter((subject) => sectionsBySubject[subject.code]?.length && !completed.has(subject.code))
-  const visible = offered.filter((subject) => {
-    const matchesSearch = `${subject.code} ${subject.name}`.toLowerCase().includes(search.toLowerCase())
-    return matchesSearch && (nature === 'Todas' || subject.nature === nature) && (!onlyReleased || isReleased(subject, completed, mandatoryCredits))
-  })
-  const selectedSubjects = subjects.filter((subject) => selected.has(subject.code))
-  const result = useMemo(() => generateSchedules(selectedSubjects, sectionsBySubject, forced), [selectedSubjects, forced])
-  const safeAlternative = result.schedules.length ? Math.min(alternative, result.schedules.length - 1) : 0
-  const conflictSchedule = useMemo(() => result.schedules.length ? [] : findBestConflictSchedule(selectedSubjects, sectionsBySubject, forced), [result.schedules.length, selectedSubjects, forced])
-  const schedule = result.schedules[safeAlternative] ?? conflictSchedule
-  const conflictPairs = useMemo(() => getConflictPairs(conflictSchedule), [conflictSchedule])
-  const credits = selectedSubjects.reduce((sum, subject) => sum + subject.credits, 0)
-
-  const toggle = (code: string) => {
-    setAlternative(0)
-    setSelected((current) => {
-      const next = new Set(current)
-      if (next.has(code)) next.delete(code)
-      else next.add(code)
-      return next
-    })
-  }
-
-  return (
-    <div className="min-h-screen bg-[#f5f7fb] text-slate-950">
-      <header className="border-b border-blue-950/15 bg-gradient-to-br from-blue-950 via-blue-800 to-blue-600 text-white">
-        <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-5 py-5 lg:px-8">
-          <div className="flex items-center gap-3">
-            <div className="grid size-11 place-items-center rounded-2xl bg-white/15 ring-1 ring-white/20"><GraduationCap /></div>
-            <div><h1 className="text-xl font-extrabold tracking-tight">Planeja UFRGS</h1><p className="text-xs text-blue-100">Planejamento acadêmico aberto e colaborativo</p></div>
-          </div>
-          <Button variant="outline" className="border-white/30 bg-white/10 text-white hover:bg-white/20" onClick={() => window.location.assign('/entrar')}><LogIn className="size-4" /> Entrar</Button>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-[1600px] px-4 py-5 lg:px-8">
-        <div className="mb-5 flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div><div className="mb-1 flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-blue-700"><BookOpen className="size-4" /> {course.institution}</div><h2 className="text-2xl font-black tracking-tight">{course.name}</h2><p className="mt-1 text-sm text-slate-500">Currículo {course.curriculum} · Oferta {course.term}</p></div>
-          <div className="flex flex-wrap gap-2"><Button variant="outline" size="sm" onClick={onEditHistory}><History className="size-4" /> Editar histórico</Button><span className="rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700"><span className="mr-1 inline-block size-2 rounded-full bg-emerald-500" /> Dados comunitários</span></div>
-        </div>
-
-        <div className="grid gap-5 xl:grid-cols-[420px_minmax(0,1fr)]">
-          <aside className="self-start rounded-2xl border border-slate-200 bg-white shadow-sm xl:sticky xl:top-4 xl:max-h-[calc(100vh-2rem)] xl:overflow-hidden">
-            <div className="border-b border-slate-100 p-4">
-              <div className="mb-4 flex items-center justify-between"><h3 className="font-extrabold">Escolha as disciplinas</h3><span className="text-xs font-semibold text-slate-400">{visible.length} disponíveis</span></div>
-              <label className="relative block"><Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Buscar por nome ou código" className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-3 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100" /></label>
-              <div className="mt-3 grid grid-cols-2 gap-2"><select value={nature} onChange={(event) => setNature(event.target.value)} className="h-10 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold"><option>Todas</option><option>Obrigatória</option><option>Eletiva</option></select><label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 text-xs font-semibold"><input type="checkbox" checked={onlyReleased} onChange={(event) => setOnlyReleased(event.target.checked)} className="accent-blue-600" /> Só liberadas</label></div>
-              <div className="mt-4 grid grid-cols-3 gap-2"><Kpi value={credits} label="créditos" /><Kpi value={selected.size} label="disciplinas" /><Kpi value={result.schedules.length} label="grades" /></div>
-            </div>
-            <div className="space-y-2 overflow-y-auto p-3 xl:max-h-[calc(100vh-290px)]">
-              {visible.map((subject) => {
-                const released = isReleased(subject, completed, mandatoryCredits)
-                const checked = selected.has(subject.code)
-                return <article key={subject.code} className={`rounded-xl border p-3 transition ${checked ? 'border-blue-500 bg-blue-50 ring-1 ring-blue-100' : 'border-slate-200 hover:border-slate-300'} ${!released ? 'opacity-60' : ''}`}>
-                  <label className="flex cursor-pointer items-start gap-3"><input type="checkbox" checked={checked} disabled={!released} onChange={() => toggle(subject.code)} className="mt-0.5 size-4 accent-blue-600" /><span className="min-w-0 flex-1"><strong className="block text-xs leading-snug">{subject.name}</strong><span className="mt-1 block text-[11px] text-slate-500">{subject.code} · etapa {subject.stage} · {subject.credits} cr.</span><span className="mt-2 flex flex-wrap gap-1"><Tag>{subject.nature}</Tag>{subject.blocks.map((block) => <Tag key={block}>{block}</Tag>)}{released ? <Tag green>Liberada</Tag> : <Tag red>{releaseReason(subject, completed, mandatoryCredits)}</Tag>}</span></span></label>
-                  {checked && sectionsBySubject[subject.code].length > 1 && <select value={forced[subject.code] ?? ''} onChange={(event) => setForced((current) => ({ ...current, [subject.code]: event.target.value }))} className="mt-3 h-9 w-full rounded-lg border border-blue-200 bg-white px-2 text-xs"><option value="">Escolher melhor turma automaticamente</option>{sectionsBySubject[subject.code].map((item) => <option key={item.id} value={item.id}>Turma {item.label} · {item.meetings.map((meeting) => `${meeting.start}–${meeting.end}`).join(' / ')} · {item.professors.join(', ') || 'Professor não definido'}</option>)}</select>}
-                </article>
-              })}
-            </div>
-          </aside>
-
-          <section className="min-w-0 space-y-5">
-            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3"><div><h3 className="flex items-center gap-2 font-extrabold"><CalendarDays className="size-5 text-blue-600" /> Sua semana</h3><p className="mt-1 text-xs text-slate-500">As melhores combinações aparecem primeiro</p></div><div className="flex items-center gap-2"><Button variant="outline" size="icon" aria-label="Grade anterior" disabled={result.schedules.length < 2} onClick={() => setAlternative((safeAlternative - 1 + result.schedules.length) % result.schedules.length)}><ChevronLeft className="size-4" /></Button><span className="min-w-28 text-center text-xs font-bold text-slate-600">{result.schedules.length ? `${safeAlternative + 1} de ${result.schedules.length}` : 'Sem alternativa'}</span><Button variant="outline" size="icon" aria-label="Próxima grade" disabled={result.schedules.length < 2} onClick={() => setAlternative((safeAlternative + 1) % result.schedules.length)}><ChevronRight className="size-4" /></Button><Button variant="ghost" size="icon" aria-label="Limpar" disabled={!selected.size} onClick={() => { setSelected(new Set()); setForced({}); setAlternative(0) }}><Trash2 className="size-4" /></Button></div></div>
-              {selected.size > 0 && !result.schedules.length && <div className="mb-4 flex gap-3 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-900"><CircleAlert className="mt-0.5 size-5 shrink-0" /><div><strong>Esta seleção tem {conflictPairs.length} conflito(s) de horário.</strong><p className="mt-0.5 text-xs">A combinação com menos conflitos está desenhada abaixo. Troque uma turma ou remova uma disciplina.</p>{conflictPairs.length > 0 && <ul className="mt-2 space-y-1 text-xs font-semibold">{conflictPairs.map((pair) => <li key={`${pair.first.section.id}-${pair.second.section.id}`}>• {pair.first.subject.name} (turma {pair.first.section.label}) × {pair.second.subject.name} (turma {pair.second.section.label})</li>)}</ul>}</div></div>}
-              {result.schedules.length > 0 && <div className="mb-4 flex gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm text-emerald-800"><Check className="size-5 shrink-0" /><span><strong>Grade válida.</strong> {result.schedules.length} combinação(ões) encontrada(s){result.truncated ? ' — mostrando as 100 melhores' : ''}.</span></div>}
-              <WeeklyCalendar schedule={schedule} conflictPairs={conflictPairs} />
-            </div>
-
-            <div className="grid gap-5 lg:grid-cols-2">
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><h3 className="mb-3 font-extrabold">Disciplinas nesta grade</h3>{schedule.length ? <div className="space-y-2">{schedule.map((item) => <div key={item.subject.code} className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 p-3 text-xs"><span><strong className="block">{item.subject.name}</strong><span className="text-slate-500">{item.section.professors.join(', ')}</span></span><span className="shrink-0 rounded-lg bg-white px-2 py-1 font-bold ring-1 ring-slate-200">Turma {item.section.label}</span></div>)}</div> : <p className="text-sm text-slate-400">Sua seleção aparecerá aqui.</p>}</div>
-              <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><h3 className="mb-3 font-extrabold">Progresso por bloco</h3><div className="space-y-3">{curriculumBlocks.map((block) => { const completedInBlock = block.subjects.filter((code) => completed.has(code)).length; const additions = selectedSubjects.filter((subject) => block.subjects.includes(subject.code) && !completed.has(subject.code)).length; const progress = Math.min(100, ((completedInBlock + additions) / block.total) * 100); return <div key={block.name}><div className="mb-1 flex justify-between text-xs"><span className="font-semibold">{block.name}</span><span className="text-slate-500">{completedInBlock}{additions ? ` + ${additions}` : ''}/{block.total}</span></div><div className="h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-blue-600 transition-all" style={{ width: `${progress}%` }} /></div></div> })}</div></div>
-            </div>
-          </section>
-        </div>
-      </main>
-      <footer className="mx-auto flex max-w-[1600px] flex-wrap justify-between gap-3 px-5 py-8 text-xs text-slate-400"><span>Projeto comunitário independente · não afiliado oficialmente à UFRGS</span><span>Dados abertos · confira sempre no Portal do Aluno</span></footer>
-    </div>
-  )
+	const offered = subjects.filter(
+		(s) => sectionsBySubject[s.code]?.length && !completed.has(s.code),
+	);
+	const released = (s: Subject) => isReleased(s, completed, mandatoryCredits);
+	const visible = offered.filter(
+		(s) =>
+			matches(s, search) &&
+			(!nature || s.nature === nature) &&
+			(filter === "all" ||
+				(filter === "released" ? released(s) : selected.includes(s.code))),
+	);
+	const selectedSubjects = useMemo(
+		() => subjects.filter((s) => selected.includes(s.code)),
+		[selected],
+	);
+	const result = useMemo(
+		() => generateSchedules(selectedSubjects, sectionsBySubject, forced),
+		[selectedSubjects, forced],
+	);
+	const count = result.schedules.length;
+	const index = count ? Math.min(alternative, count - 1) : 0;
+	const schedule = useMemo(
+		() =>
+			result.schedules[index] ??
+			findBestConflictSchedule(selectedSubjects, sectionsBySubject, forced),
+		[result, index, selectedSubjects, forced],
+	);
+	const pairs = useMemo(() => getConflictPairs(schedule), [schedule]);
+	const credits = selectedSubjects.reduce((sum, s) => sum + s.credits, 0);
+	const toggle = (code: string) => {
+		const nextForced = { ...forced };
+		delete nextForced[code];
+		setUndo(null);
+		setDraft({
+			selected: selected.includes(code)
+				? selected.filter((c) => c !== code)
+				: [...selected, code],
+			forced: nextForced,
+			alternative: 0,
+		});
+	};
+	const switchView = (week: boolean) => {
+		setShowWeek(week);
+		window.scrollTo(0, 0);
+	};
+	const summary = `${selected.length} ${selected.length === 1 ? "disciplina" : "disciplinas"} · ${credits} créditos`;
+	return (
+		<main className="wrap planner">
+			<div className="plan-head flex flex-wrap items-center justify-between gap-4">
+				<div>
+					<h1>
+						Meu semestre{" "}
+						<span className="text-primary">
+							{course.term.replace("-", "/")}
+						</span>
+					</h1>
+					<p>
+						{course.name} · {completed.size}{" "}
+						{completed.size === 1 ? "concluída" : "concluídas"}
+					</p>
+				</div>
+				<Button variant="outline" onClick={onEditHistory}>
+					<History size={17} /> Editar histórico
+				</Button>
+			</div>
+			{failed && (
+				<p role="alert" className="mb-3 text-amber-800">
+					Não foi possível salvar esta grade no navegador.
+				</p>
+			)}
+			<div className="view-switch segmented">
+				<button
+					type="button"
+					aria-pressed={!showWeek}
+					onClick={() => switchView(false)}
+				>
+					<BookOpen size={16} />
+					Disciplinas
+				</button>
+				<button
+					type="button"
+					aria-pressed={showWeek}
+					onClick={() => switchView(true)}
+				>
+					<CalendarDays size={16} />
+					Minha grade ({selected.length})
+				</button>
+			</div>
+			<div className={`plan-layout ${showWeek ? "show-week" : ""}`}>
+				<aside className="panel choices">
+					<div className="space-y-4 border-b border-line p-5">
+						<div className="flex items-center justify-between">
+							<h2>
+								<BookOpen size={20} /> Disciplinas
+							</h2>
+							<span className="text-xs">
+								{visible.length} de {offered.length}
+							</span>
+						</div>
+						<SubjectSearch value={search} onChange={setSearch} />
+						<div className="grid grid-cols-2 gap-2">
+							<select
+								value={nature}
+								onChange={(e) => setNature(e.target.value)}
+								aria-label="Natureza"
+							>
+								<option value="">Todos os tipos</option>
+								{natures.map((n) => (
+									<option key={n}>{n}</option>
+								))}
+							</select>
+							<select
+								value={filter}
+								onChange={(e) => setFilter(e.target.value)}
+								aria-label="Disponibilidade"
+							>
+								<option value="all">Todas</option>
+								<option value="released">Liberadas</option>
+								<option value="selected">Selecionadas</option>
+							</select>
+						</div>
+					</div>
+					<div className="choice-list">
+						{!visible.length && (
+							<div className="empty">
+								<p>
+									{offered.length
+										? "Nenhuma disciplina encontrada."
+										: "Não há disciplinas pendentes nesta oferta."}
+								</p>
+								<button
+									type="button"
+									className="text-link mt-2"
+									onClick={() => {
+										if (!offered.length) onEditHistory();
+										setSearch("");
+										setFilter("all");
+										setNature("");
+									}}
+								>
+									{offered.length ? "Limpar filtros" : "Revisar histórico"}
+								</button>
+							</div>
+						)}
+						{visible.map((subject) => {
+							const code = subject.code;
+							const checked = selected.includes(code);
+							const enabled = released(subject);
+							const sections = sectionsBySubject[code];
+							const source = sections[0];
+							return (
+								<div key={code} className="choice">
+									<label
+										className={enabled ? "cursor-pointer" : "cursor-default"}
+									>
+										<input
+											type="checkbox"
+											disabled={!enabled}
+											hidden={!enabled}
+											checked={checked}
+											onChange={() => toggle(code)}
+										/>
+										{!enabled && (
+											<LockKeyhole className="shrink-0 text-muted" size={18} />
+										)}
+										<span>
+											<strong>{displayName(subject.name)}</strong>
+											<small>
+												{[...new Set(sections.map((s) => s.subjectCode))].join(
+													" / ",
+												)}{" "}
+												<i /> Etapa {subject.stage ?? "livre"} <i />{" "}
+												{subject.credits} cr.
+											</small>
+											<small>
+												{subject.nature} <i />{" "}
+												{sections.length === 1
+													? "1 turma"
+													: `${sections.length} turmas`}{" "}
+												{source.subjectName?.includes("EAD") ? "EAD" : ""}
+											</small>
+											{!enabled && (
+												<span className="mt-1 block text-xs text-amber-800">
+													{releaseReason(subject, completed, mandatoryCredits)}
+												</span>
+											)}
+										</span>
+									</label>
+									{checked && sections.length > 1 && (
+										<select
+											className="mt-3 w-full"
+											aria-label={`Turma de ${displayName(subject.name)}`}
+											value={forced[code] ?? ""}
+											onChange={(e) =>
+												setDraft({
+													...draft,
+													alternative: 0,
+													forced: { ...forced, [code]: e.target.value },
+												})
+											}
+										>
+											<option value="">Escolha automática da turma</option>
+											{sections.map((s) => (
+												<option key={s.id} value={s.id}>
+													Turma {s.label}
+													{s.subjectName?.includes("EAD") ? " EAD" : ""} ·{" "}
+													{sectionTimes(s)} · {teachers(s)}
+												</option>
+											))}
+										</select>
+									)}
+									{checked && (
+										<div className="mt-2 text-xs text-primary">
+											{sectionTimes(
+												schedule.find((item) => item.subject.code === code)
+													?.section ?? source,
+											)}
+										</div>
+									)}
+								</div>
+							);
+						})}
+					</div>
+				</aside>
+				<div className="week-pane min-w-0 space-y-5">
+					<section className="panel p-4 sm:p-6">
+						<div className="flex flex-wrap items-center justify-between gap-3">
+							<div>
+								<h2>
+									<CalendarDays size={21} /> Minha grade
+								</h2>
+								<p aria-live="polite" className="mt-1 text-[13px]">
+									{summary}
+								</p>
+							</div>
+							{selected.length > 0 && (
+								<div className="flex gap-2">
+									<div className="segmented">
+										<button
+											type="button"
+											aria-pressed={!list}
+											onClick={() => setList(false)}
+										>
+											<CalendarDays size={15} />
+											Semana
+										</button>
+										<button
+											type="button"
+											aria-pressed={list}
+											onClick={() => setList(true)}
+										>
+											<List size={15} />
+											Lista
+										</button>
+									</div>
+									<Button
+										variant="ghost"
+										size="icon"
+										aria-label="Limpar grade"
+										title="Limpar grade"
+										onClick={() => {
+											setUndo(draft);
+											setDraft(emptyDraft());
+											setFilter("all");
+										}}
+									>
+										<Trash2 size={17} />
+									</Button>
+								</div>
+							)}
+						</div>
+						{!selected.length ? (
+							<div className="empty-week">
+								<CalendarDays size={42} strokeWidth={1.5} />
+								<h3>{undo ? "Grade limpa" : "Sua semana começa aqui"}</h3>
+								<p>
+									Escolha disciplinas para ver as combinações de turmas e
+									comparar os horários.
+								</p>
+								{undo ? (
+									<Button
+										variant="outline"
+										onClick={() => {
+											setDraft(undo);
+											setUndo(null);
+										}}
+									>
+										Desfazer
+									</Button>
+								) : (
+									<Button
+										className="choose-mobile"
+										onClick={() => switchView(false)}
+									>
+										Escolher disciplinas
+									</Button>
+								)}
+							</div>
+						) : (
+							<>
+								{count > 0 ? (
+									<div className="my-4 flex flex-wrap items-center justify-between gap-3">
+										<span className="flex items-center gap-2 text-[13px] font-semibold text-emerald-700">
+											<Check size={17} />
+											Sem conflitos
+										</span>
+										<div className="flex items-center gap-3">
+											<Button
+												variant="outline"
+												size="icon"
+												aria-label="Grade anterior"
+												disabled={count < 2}
+												onClick={() =>
+													setDraft({
+														...draft,
+														alternative: (index + count - 1) % count,
+													})
+												}
+											>
+												<ChevronLeft size={17} />
+											</Button>
+											<span
+												aria-live="polite"
+												className="text-[13px] font-semibold text-ink"
+											>
+												Grade {index + 1} de {count}
+												{result.truncated ? "+" : ""}
+											</span>
+											<Button
+												variant="outline"
+												size="icon"
+												aria-label="Próxima grade"
+												disabled={count < 2}
+												onClick={() =>
+													setDraft({
+														...draft,
+														alternative: (index + 1) % count,
+													})
+												}
+											>
+												<ChevronRight size={17} />
+											</Button>
+										</div>
+									</div>
+								) : (
+									<div
+										className="my-4 rounded-xl bg-red-50 p-4 text-[13px] text-red-800"
+										role="alert"
+									>
+										<strong className="flex items-center gap-2">
+											<CircleAlert size={16} />
+											Conflito de horários
+										</strong>
+										{pairs.map(({ first, second }) => (
+											<p
+												key={first.section.id + second.section.id}
+												className="my-1"
+											>
+												{sectionName(first)} ({first.section.label}) ×{" "}
+												{sectionName(second)} ({second.section.label})
+											</p>
+										))}
+										Troque uma turma ou remova uma disciplina.
+									</div>
+								)}
+								<WeeklyCalendar
+									schedule={schedule}
+									conflictPairs={pairs}
+									list={list}
+								/>
+								<div className="mt-5 space-y-2">
+									{schedule.map((item, i) => (
+										<SectionDetail
+											key={item.section.id}
+											item={item}
+											color={colors[i % colors.length]}
+											onRemove={() => toggle(item.subject.code)}
+										/>
+									))}
+								</div>
+								<p className="mt-4 text-xs">
+									Vagas oferecidas ao grupo na data da consulta. Confira a
+									disponibilidade no Portal do Aluno.
+								</p>
+							</>
+						)}
+					</section>
+					<Progress completed={completed} selected={selected} />
+				</div>
+			</div>
+		</main>
+	);
 }
 
-function Kpi({ value, label }: { value: number; label: string }) { return <div className="rounded-xl bg-slate-50 p-2 text-center"><strong className="block text-lg text-slate-900">{value}</strong><span className="text-[10px] text-slate-500">{label}</span></div> }
-function Tag({ children, green, red }: { children: React.ReactNode; green?: boolean; red?: boolean }) { return <span className={`rounded-full px-2 py-0.5 text-[9px] font-bold ${green ? 'bg-emerald-100 text-emerald-700' : red ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-600'}`}>{children}</span> }
+function SectionDetail({
+	item,
+	color,
+	onRemove,
+}: {
+	item: PlannedSection;
+	color: string;
+	onRemove: () => void;
+}) {
+	const { section } = item;
+	return (
+		<div className="detail flex items-start gap-2">
+			<details className="min-w-0 flex-1">
+				<summary>
+					<span className={`section-id ${color}`}>{section.label}</span>
+					<span>
+						<strong>{sectionName(item)}</strong>
+						<small>
+							{section.subjectCode} · {teachers(section)}
+						</small>
+					</span>
+				</summary>
+				<div className="mt-3 space-y-1 text-[13px]">
+					{section.meetings.map((m) => (
+						<p key={m.day + m.start}>
+							<b>
+								{days[m.day - 1]} {m.start}–{m.end}
+							</b>{" "}
+							· {m.location ?? "Local a definir"}
+						</p>
+					))}
+					{section.seats && (
+						<p>
+							Vagas oferecidas · Veteranos {section.seats.returning} · Calouros{" "}
+							{section.seats.incoming}
+						</p>
+					)}
+					{item.subject.blocks.length > 0 && (
+						<p>Bloco · {item.subject.blocks.map(displayName).join(", ")}</p>
+					)}
+					{section.note && <p className="text-amber-800">{section.note}</p>}
+				</div>
+			</details>
+			<Button
+				variant="ghost"
+				size="icon"
+				aria-label={`Remover ${sectionName(item)}`}
+				onClick={onRemove}
+			>
+				<X size={17} />
+			</Button>
+		</div>
+	);
+}
+
+function Progress({
+	completed,
+	selected,
+}: {
+	completed: Set<string>;
+	selected: string[];
+}) {
+	return (
+		<section className="panel p-5 sm:p-6">
+			<h2>
+				<ChartNoAxesColumn size={20} /> Progresso por bloco
+			</h2>
+			<p className="mb-5 mt-1 text-[13px]">
+				Concluídas + selecionadas / total de disciplinas
+			</p>
+			<div className="grid gap-x-7 gap-y-5 sm:grid-cols-2">
+				{curriculumBlocks.map((block) => {
+					const done = block.subjects.filter((code) =>
+						completed.has(code),
+					).length;
+					const added = selected.filter((code) =>
+						block.subjects.includes(code),
+					).length;
+					return (
+						<div key={block.name}>
+							<div className="mb-2 flex justify-between text-[13px]">
+								<strong className="font-semibold text-ink">
+									{displayName(block.name)}
+								</strong>
+								<span>
+									{done}
+									{added ? ` + ${added}` : ""} / {block.total}
+								</span>
+							</div>
+							<div className="flex h-2 overflow-hidden rounded-lg bg-[#eeeff6]">
+								<div
+									className="bg-primary"
+									style={{ width: `${(100 * done) / block.total}%` }}
+								/>
+								<div
+									className="bg-[#b3a5fc]"
+									style={{ width: `${(100 * added) / block.total}%` }}
+								/>
+							</div>
+						</div>
+					);
+				})}
+			</div>
+		</section>
+	);
+}
