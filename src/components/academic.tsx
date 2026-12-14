@@ -78,7 +78,8 @@ export function Footer() {
 export function displayName(value: string) {
 	return value.toLowerCase().replace(/\p{L}+/gu, (word, index) => {
 		if (/^(i{1,3}|iv|ead|pss)$/.test(word)) return word.toUpperCase();
-		if (word === "a" && value[index + 1] === " ") return "a";
+		if (word === "a" && value[index + 1] === " " && value[index - 2] !== "-")
+			return "a";
 		if (index && /^(de|do|da|dos|das|e|em|para|aos|à|no|na|ao)$/.test(word))
 			return word;
 		return word[0].toUpperCase() + word.slice(1);
